@@ -1,227 +1,268 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
+  Menu,
+  Search,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { collections, collectionSlugs } from "@/lib/collections";
+import { Wordmark } from "./Brand";
+import CartPanel from "./CartPanel";
 
-const navLinks = [
-  { label: "NUEVA COLECCIÓN", href: "/#coleccion" },
-  { label: "MUJER", href: "/mujer" },
-  { label: "HOMBRE", href: "/hombre" },
-  { label: "ALFOMBRAS", href: "/alfombras" },
-  { label: "ACCESORIOS", href: "/accesorios" },
-  { label: "PIELES CURTIDAS", href: "/pieles-curtidas" },
-  { label: "CONTACTO / MAYORISTAS", href: "/#contacto" },
-];
+const clothing = ["mujer", "hombre", "accesorios"] as const;
+const homeCollections = ["alfombras", "pieles-curtidas"] as const;
+const links = collectionSlugs.map((slug) => ({ label: collections[slug].name, href: "/" + slug }));
 
 export default function Header() {
-  const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { totalItems, toggleCart } = useCart();
-  const isHome = pathname === "/";
+  const path = usePathname();
+  const router = useRouter();
+  const menu = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const banner = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const houseButton = useRef<HTMLButtonElement>(null);
+  const houseLinks = useRef<HTMLElement>(null);
+  const [pinned, setPinned] = useState(false);
+  const [houseOpen, setHouseOpen] = useState(false);
+  const { totalItems, dispatch } = useCart();
+  const home = path === "/";
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    if (!home || !banner.current) return;
+    const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting));
+    observer.observe(banner.current);
+    return () => observer.disconnect();
+  }, [home]);
+
+  useEffect(() => {
+    if (!houseOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setHouseOpen(false);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
-  // Prevent background scrolling when mobile menu is open
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHouseOpen(false);
+        houseButton.current?.focus();
+      }
+    };
+    const mobile = window.matchMedia("(max-width: 840px)");
+    const resize = () => {
+      if (mobile.matches) setHouseOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    mobile.addEventListener("change", resize);
     return () => {
-      document.body.style.overflow = "unset";
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+      mobile.removeEventListener("change", resize);
     };
-  }, [mobileMenuOpen]);
-
-  // On home page: transparent over hero when not scrolled, solid white when scrolled
-  const isTransparent = isHome && !scrolled;
-
-  const headerBg = isTransparent
-    ? "bg-transparent"
-    : "bg-white/95 backdrop-blur-xl shadow-xs";
-
-  const textColor = isTransparent ? "text-white/90" : "text-stone-700";
-  const logoColor = isTransparent ? "text-white" : "text-stone-950";
-  const hoverColor = isTransparent ? "hover:text-[#C4A87C]" : "hover:text-stone-950";
-  const activeColor = isTransparent ? "text-white font-semibold" : "text-[#1C1917] font-semibold";
-  const navAfterBg = isTransparent ? "after:bg-[#C4A87C]" : "after:bg-[#1C1917]";
+  }, [houseOpen]);
 
   return (
     <>
-      {/* Main header */}
+      <a className="skip-link" href="#principal">
+        Ir al contenido
+      </a>
+      <div ref={banner} className="shipping-banner">
+        Envío gratis en Perú desde S/ 299
+      </div>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${headerBg}`}
+        ref={header}
+        className={"masthead" + (home ? " masthead-overlay" : "")}
+        data-transparent={home && !pinned && !houseOpen}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setHouseOpen(false);
+        }}
       >
-        <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
-            {/* Left: Mobile hamburger menu */}
-            <div className="flex items-center flex-1 lg:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                className={`w-10 h-10 -ml-2 flex items-center justify-center rounded-md ${
-                  isTransparent ? "text-white hover:text-[#C4A87C]" : "text-stone-800 hover:text-black"
-                } transition-colors`}
-                aria-label="Abrir menú"
-              >
-                <Menu size={22} />
-              </button>
-            </div>
-
-            {/* Left area spacer for desktop balance */}
-            <div className="hidden lg:flex flex-1" />
-
-            {/* Center: Brand Logo */}
-            <Link
-              href="/"
-              className="flex-shrink-0 flex items-center justify-center py-2 group"
+        <div className="wrap masthead-main">
+          <button
+            className="mobile-menu icon-button"
+            aria-label="Abrir menú"
+            onClick={() => menu.current?.showModal()}
+          >
+            <Menu size={21} />
+          </button>
+          <Link className="masthead-brand" href="/" aria-label="KAR, inicio">
+            <Wordmark />
+          </Link>
+          <nav className="store-nav" aria-label="Colecciones">
+            {clothing.map((slug) => (
+              <Link key={slug} href={"/" + slug} aria-current={path === "/" + slug ? "page" : undefined}>
+                {collections[slug].name}
+              </Link>
+            ))}
+            <button
+              ref={houseButton}
+              className="house-toggle"
+              aria-expanded={houseOpen}
+              aria-controls="house-navigation"
+              onClick={() => setHouseOpen(!houseOpen)}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown" || (houseOpen && event.key === "Tab" && !event.shiftKey)) {
+                  event.preventDefault();
+                  setHouseOpen(true);
+                  requestAnimationFrame(() =>
+                    houseLinks.current?.querySelector<HTMLAnchorElement>("a")?.focus(),
+                  );
+                }
+              }}
             >
-              <span
-                className={`font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-[0.2em] uppercase ${logoColor} transition-colors duration-300 group-hover:opacity-80`}
-              >
-                KAR
-              </span>
-            </Link>
-
-            {/* Right: Cart Button & Spacer */}
-            <div className="flex items-center justify-end flex-1 gap-2 sm:gap-3">
-              <button
-                onClick={toggleCart}
-                className={`relative w-10 h-10 flex items-center justify-center rounded-md transition-colors ${
-                  isTransparent
-                    ? "text-white hover:text-[#C4A87C]"
-                    : "text-stone-800 hover:text-black"
-                }`}
-                aria-label="Abrir bolsa de compras"
-              >
-                <ShoppingBag size={20} />
-                {totalItems > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#1C1917] text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-white">
-                    {totalItems}
-                  </span>
-                )}
-              </button>
-            </div>
+              Casa <ChevronDown size={12} />
+            </button>
+            <Link href="/#coleccion">La colección</Link>
+            <Link href="/#nosotros">Mundo KAR</Link>
+          </nav>
+          <div className="masthead-actions">
+            <button
+              aria-label="Buscar en KAR"
+              onClick={() => {
+                setHouseOpen(false);
+                search.current?.showModal();
+                field.current?.focus();
+              }}
+            >
+              <Search size={19} />
+              <span>Buscar</span>
+            </button>
+            <button
+              aria-label={`Abrir bolsa, ${totalItems} piezas`}
+              onClick={() => {
+                setHouseOpen(false);
+                dispatch({ type: "OPEN_CART" });
+              }}
+            >
+              <ShoppingBag size={19} />
+              <span>Bolsa</span>
+              <small>({totalItems})</small>
+            </button>
           </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-8 pb-3.5 -mt-1">
-            {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href ||
-                (link.href !== "/#coleccion" && pathname.startsWith(link.href));
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={`text-[11px] py-1 transition-all duration-300 tracking-[0.2em] uppercase relative
-                    after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:transition-all after:duration-300 hover:after:w-full
-                    ${
-                      isActive
-                        ? `${activeColor} after:w-full ${navAfterBg}`
-                        : `${textColor} ${hoverColor} font-medium ${navAfterBg}`
-                    }`}
-                >
-                  {link.label}
+        </div>
+        <nav
+          ref={houseLinks}
+          id="house-navigation"
+          className="house-navigation"
+          hidden={!houseOpen}
+          aria-label="Casa KAR"
+        >
+          <div className="wrap house-navigation-inner">
+            <div>
+              <p className="eyebrow">Casa KAR</p>
+              {homeCollections.map((slug) => (
+                <Link key={slug} href={"/" + slug} onClick={() => setHouseOpen(false)}>
+                  {collections[slug].name}
+                  <ArrowUpRight size={17} />
                 </Link>
-              );
-            })}
+              ))}
+            </div>
+            <Link
+              href="/alfombras"
+              className="house-nav-photo"
+              aria-label="Explorar alfombras"
+              onClick={() => setHouseOpen(false)}
+            >
+              <Image src="/images/campana/casa.webp" alt="" fill sizes="440px" />
+            </Link>
+          </div>
+        </nav>
+      </header>
+      <dialog
+        ref={search}
+        className="search-sheet"
+        aria-label="Buscar en el catálogo"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) search.current?.close();
+        }}
+      >
+        <div className="wrap search-sheet-inner">
+          <div className="search-top">
+            <label htmlFor="catalog-search">Buscar en KAR</label>
+            <button
+              className="icon-button"
+              aria-label="Cerrar búsqueda"
+              onClick={() => search.current?.close()}
+            >
+              <X size={19} />
+            </button>
+          </div>
+          <form
+            action="/buscar"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const q = field.current?.value.trim();
+              if (!q) {
+                field.current?.focus();
+                return;
+              }
+              search.current?.close();
+              router.push("/buscar?q=" + encodeURIComponent(q));
+            }}
+          >
+            <Search size={20} />
+            <input
+              id="catalog-search"
+              name="q"
+              type="search"
+              ref={field}
+              placeholder="Nombre, material o color"
+              required
+              maxLength={160}
+            />
+            <button aria-label="Ver resultados">
+              <ArrowRight size={21} />
+            </button>
+          </form>
+          <nav className="search-collections" aria-label="Explorar colecciones">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => search.current?.close()}>
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </div>
-      </header>
-
-      {/* Mobile Drawer (Accessible, touch-friendly on phones & tablets) */}
-      <div
-        className={`fixed inset-0 z-50 lg:hidden transition-all duration-400 ${
-          mobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
+      </dialog>
+      <dialog
+        ref={menu}
+        className="drawer menu-drawer"
+        aria-label="Menú principal"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) menu.current?.close();
+        }}
       >
-        {/* Backdrop */}
-        <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-
-        {/* Drawer content */}
-        <div
-          className={`absolute top-0 left-0 bottom-0 w-[85%] max-w-[340px] bg-white flex flex-col justify-between shadow-2xl transition-transform duration-400 ease-out ${
-            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          {/* Drawer Top */}
-          <div className="p-6 overflow-y-auto">
-            <div className="flex items-center justify-between pb-6 border-b border-stone-200">
-              <span className="font-display text-xl font-bold tracking-[0.2em] text-[#1C1917]">
-                KAR
-              </span>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-9 h-9 flex items-center justify-center text-stone-500 hover:text-black rounded-md"
-                aria-label="Cerrar menú"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Links list */}
-            <nav className="mt-6 space-y-4">
-              {navLinks.map((link) => {
-                const isActive =
-                  pathname === link.href ||
-                  (link.href !== "/#coleccion" && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className={`block py-2 text-xs sm:text-sm tracking-[0.2em] uppercase transition-colors ${
-                      isActive
-                        ? "text-[#1C1917] font-bold border-l-2 border-[#1C1917] pl-3"
-                        : "text-stone-600 hover:text-[#1C1917] pl-1"
-                    }`}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
+        <div className="drawer-content">
+          <div className="drawer-head">
+            <Wordmark />
+            <button className="icon-button" aria-label="Cerrar menú" onClick={() => menu.current?.close()}>
+              <X />
+            </button>
           </div>
-
-          {/* Drawer Footer */}
-          <div className="p-6 bg-stone-50 border-t border-stone-200">
-            <p className="text-[10px] tracking-[0.25em] uppercase text-stone-400 font-light mb-2">
-              Fibra de Alpaca Premium
-            </p>
-            <p className="text-xs text-stone-600 font-light mb-4">
-              Hecho a mano en los Andes peruanos. Envíos nacionales e internacionales.
-            </p>
-            <a
-              href="https://wa.me/51999999999"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full py-2.5 px-4 bg-[#1C1917] text-white text-center text-xs tracking-widest uppercase font-medium hover:bg-black transition-colors"
-            >
-              Atención por WhatsApp
-            </a>
-          </div>
+          <nav aria-label="Navegación móvil">
+            {[
+              ...links,
+              { label: "Toda la colección", href: "/#coleccion" },
+              { label: "Mundo KAR", href: "/#nosotros" },
+              { label: "Contacto", href: "#contacto" },
+            ].map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => menu.current?.close()}>
+                {link.label}
+                <ChevronRight size={16} />
+              </Link>
+            ))}
+          </nav>
         </div>
-      </div>
+      </dialog>
+      <CartPanel />
     </>
   );
 }

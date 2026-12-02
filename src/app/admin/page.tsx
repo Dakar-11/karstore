@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,21 +9,16 @@ import {
   Search,
   ArrowLeft,
   Package,
-  Layers,
-  Tag,
-  DollarSign,
   CheckCircle2,
   AlertCircle,
   X,
-  Sparkles,
   RefreshCw,
-  Lock,
   LogOut,
-  Shield,
   Eye,
   EyeOff,
-  Compass,
 } from "lucide-react";
+import { TextileMark, Wordmark } from "@/components/Brand";
+import { collectionSlugs, collections, matchesCollection, type CollectionSlug } from "@/lib/collections";
 import { Product } from "@/context/CartContext";
 
 const PRESET_IMAGES = [
@@ -71,7 +66,7 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedBranch, setSelectedBranch] = useState("all");
+  const [selectedBranch, setSelectedBranch] = useState<CollectionSlug | "all">("all");
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Modals
@@ -158,12 +153,12 @@ export default function AdminDashboard() {
     showToast("Sesión cerrada correctamente");
   };
 
-  const showToast = (message: string, type: "success" | "error" = "success") => {
+  const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
-  };
+  }, []);
 
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch("/api/products", { cache: "no-store" });
@@ -176,13 +171,13 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (isAuthenticated) {
       loadProducts();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, loadProducts]);
 
   // Filter products by search and branch
   const filteredProducts = products.filter((p) => {
@@ -192,15 +187,7 @@ export default function AdminDashboard() {
       p.material.toLowerCase().includes(search.toLowerCase()) ||
       p.category.toLowerCase().includes(search.toLowerCase());
 
-    const matchesBranch =
-      selectedBranch === "all" ||
-      p.branch?.toLowerCase() === selectedBranch.toLowerCase() ||
-      (selectedBranch === "mujer" && (p.gender === "mujer" || p.tags?.includes("mujer"))) ||
-      (selectedBranch === "hombre" && (p.gender === "hombre" || p.tags?.includes("hombre"))) ||
-      (selectedBranch === "alfombras" && (p.category.toLowerCase().includes("alfombra") || p.tags?.includes("alfombras"))) ||
-      (selectedBranch === "accesorios" && (["accesorios", "bufandas", "gorros", "calzado"].includes(p.category.toLowerCase()) || p.tags?.includes("accesorios"))) ||
-      (selectedBranch === "pieles-curtidas" && (p.category.toLowerCase().includes("piel") || p.tags?.includes("pieles-curtidas")));
-
+    const matchesBranch = selectedBranch === "all" || matchesCollection(p, selectedBranch);
     return matchesSearch && matchesBranch;
   });
 
@@ -292,134 +279,46 @@ export default function AdminDashboard() {
     }
   };
 
-  // 1. Initial Loading State
-  if (isAuthenticated === null) {
-    return (
-      <div className="min-h-screen bg-[#F7F5F0] flex items-center justify-center">
-        <RefreshCw size={24} className="animate-spin text-[#1C1917]" />
-      </div>
-    );
-  }
-
-  // 2. Login Screen (if not authenticated)
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#F5F2EB] flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 font-sans">
-        <div className="max-w-md w-full mx-auto my-auto">
-          {/* Brand Mark */}
-          <div className="text-center mb-8">
-            <Link href="/" className="inline-block">
-              <span className="font-display text-4xl font-bold tracking-[0.2em] text-[#1C1917]">KAR</span>
-            </Link>
-            <p className="text-[10px] tracking-[0.35em] uppercase text-[#78716C] mt-2 font-light">
-              Portal Privado de Administración
-            </p>
-          </div>
-
-          {/* Login Card */}
-          <div className="bg-white border border-[#E5E0D5] p-8 shadow-xl rounded-sm">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0ECE3]">
-              <div className="w-10 h-10 rounded-full bg-[#FAF8F5] border border-[#DDD6C8] flex items-center justify-center flex-shrink-0 text-[#1C1917]">
-                <Lock size={18} />
-              </div>
-              <div>
-                <h2 className="font-display text-lg text-[#1C1917] font-medium tracking-tight">Acceso Restringido</h2>
-                <p className="text-xs text-[#78716C] font-light">Ingresa tus credenciales autorizadas</p>
-              </div>
-            </div>
-
-            {loginError && (
-              <div className="mb-5 p-3.5 bg-red-50 border border-red-200 text-red-800 text-xs rounded-sm flex items-center gap-2.5">
-                <AlertCircle size={16} className="flex-shrink-0 text-red-600" />
-                <span>{loginError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4 text-xs">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider font-medium text-[#1C1917] mb-1.5">
-                  Correo o Usuario de Administrador
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="admin@kar.pe"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DDD6C8] rounded-sm text-sm text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
-                  autoComplete="username"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider font-medium text-[#1C1917] mb-1.5">
-                  Contraseña
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder="••••••••"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-[#FAF8F5] border border-[#DDD6C8] rounded-sm text-sm text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#1C1917]"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loginLoading}
-                className="w-full mt-2 py-3 bg-[#1C1917] text-white hover:bg-[#332D28] text-xs font-medium tracking-[0.25em] uppercase transition-all duration-300 rounded-sm shadow-sm disabled:opacity-50"
-              >
-                {loginLoading ? "Verificando..." : "Ingresar al Panel"}
+    return <main className="admin-login">
+      <div className="admin-login-photo">
+        <Image src="/images/editorial_texture.jpg" alt="Trama en espiga de un tejido de alpaca" fill priority sizes="(max-width: 700px) 100vw, 48vw" />
+        <Link href="/" aria-label="KAR, inicio"><Wordmark /></Link>
+      </div>
+      <div className="admin-login-panel">
+        <div className="admin-login-form">
+          <p className="eyebrow with-mark"><TextileMark /> Administración</p>
+          <h1>Acceso al taller</h1>
+          <p>Ingresa para gestionar las piezas del catálogo.</p>
+          <form onSubmit={handleLogin}>
+            <label htmlFor="admin-email">Correo o usuario</label>
+            <input id="admin-email" required autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
+            <label htmlFor="admin-password">Contraseña</label>
+            <div className="admin-password">
+              <input id="admin-password" required type={showPassword ? "text" : "password"} autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+              <button type="button" className="icon-button" aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
-            </form>
-
-            {/* Quick credentials hint */}
-            <div className="mt-6 pt-5 border-t border-[#F0ECE3] bg-[#FAF8F5] -mx-8 -mb-8 p-4 text-[11px] text-[#78716C] rounded-b-sm">
-              <div className="flex items-center gap-2 mb-1 text-[#1C1917] font-medium">
-                <Shield size={13} className="text-[#8C7A6B]" />
-                <span>Acceso Administrativo Seguro</span>
-              </div>
-              <p className="text-[11px] text-[#78716C]">
-                Ingresa con tu correo de administrador y tu contraseña segura.
-              </p>
             </div>
-          </div>
-
-          <div className="text-center mt-6">
-            <Link
-              href="/"
-              className="text-xs uppercase tracking-widest text-[#78716C] hover:text-[#1C1917] transition-colors inline-flex items-center gap-2"
-            >
-              <ArrowLeft size={14} />
-              <span>Volver a la tienda pública</span>
-            </Link>
-          </div>
+            {loginError && <p className="login-error" role="alert">{loginError}</p>}
+            <button type="submit" className="solid-link" disabled={loginLoading}>{loginLoading ? "Verificando…" : "Ingresar"}</button>
+          </form>
+          <Link href="/" className="text-link"><ArrowLeft size={14} /> Volver a la tienda</Link>
         </div>
       </div>
-    );
+    </main>;
   }
 
   // 3. Authenticated Dashboard Screen
   return (
-    <div className="min-h-screen bg-[#F7F5F0] text-[#1C1917] font-sans">
+    <div className="admin-workspace min-h-screen font-sans">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-6 right-6 z-50 animate-fade-in-up">
           <div
             className={`flex items-center gap-3 px-5 py-3.5 rounded shadow-xl text-sm font-medium ${
               toast.type === "success"
-                ? "bg-[#1C1917] text-white border border-[#3E3832]"
+                ? "bg-[#57292f] text-white border border-[#3E3832]"
                 : "bg-red-900 text-white border border-red-700"
             }`}
           >
@@ -437,7 +336,7 @@ export default function AdminDashboard() {
       )}
 
       {/* Admin Top Header */}
-      <header className="bg-white border-b border-[#E6E1D6] sticky top-0 z-30 shadow-xs">
+      <header className="admin-header sticky top-0 z-30">
         <div className="max-w-[1536px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
@@ -449,10 +348,7 @@ export default function AdminDashboard() {
             </Link>
             <span className="text-[#D6D0C4]">|</span>
             <div className="flex items-center gap-2">
-              <span className="font-display text-xl font-bold tracking-[0.1em] text-[#1C1917]">KAR</span>
-              <span className="text-[10px] tracking-[0.25em] uppercase px-2 py-0.5 rounded bg-[#1C1917] text-white font-medium">
-                Admin
-              </span>
+              <Wordmark />
             </div>
           </div>
 
@@ -467,7 +363,7 @@ export default function AdminDashboard() {
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 bg-[#1C1917] text-white hover:bg-[#332D28] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 rounded-sm shadow-sm"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 bg-[#57292f] text-white hover:bg-[#3d1e23] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 rounded-sm shadow-sm"
             >
               <Plus size={16} />
               <span>Nuevo Producto</span>
@@ -487,44 +383,13 @@ export default function AdminDashboard() {
 
       {/* Main Container */}
       <main className="max-w-[1536px] mx-auto px-4 sm:px-8 py-8 md:py-10">
-        {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-          <div className="bg-white p-6 border border-[#E6E1D6] rounded-sm shadow-xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase tracking-wider text-[#78716C]">Total Catálogo</span>
-              <Package size={18} className="text-[#8C7A6B]" />
-            </div>
-            <p className="text-3xl font-display font-medium text-[#1C1917]">{totalProducts}</p>
-            <p className="text-[11px] text-[#A8A29E] mt-1">Visible en &ldquo;Nueva Colección&rdquo;</p>
-          </div>
-
-          <div className="bg-white p-6 border border-[#E6E1D6] rounded-sm shadow-xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase tracking-wider text-[#78716C]">Ramas / Secciones</span>
-              <Compass size={18} className="text-[#8C7A6B]" />
-            </div>
-            <p className="text-3xl font-display font-medium text-[#1C1917]">5</p>
-            <p className="text-[11px] text-[#A8A29E] mt-1">Mujer, Hombre, Alfombras, etc.</p>
-          </div>
-
-          <div className="bg-white p-6 border border-[#E6E1D6] rounded-sm shadow-xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase tracking-wider text-[#78716C]">Precio Promedio</span>
-              <DollarSign size={18} className="text-[#8C7A6B]" />
-            </div>
-            <p className="text-3xl font-display font-medium text-[#1C1917]">S/ {avgPrice}</p>
-            <p className="text-[11px] text-[#A8A29E] mt-1">Valor medio por prenda</p>
-          </div>
-
-          <div className="bg-white p-6 border border-[#E6E1D6] rounded-sm shadow-xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase tracking-wider text-[#78716C]">Con Descuento</span>
-              <Tag size={18} className="text-[#8C7A6B]" />
-            </div>
-            <p className="text-3xl font-display font-medium text-[#1C1917]">{discountedCount}</p>
-            <p className="text-[11px] text-[#A8A29E] mt-1">Ofertas vigentes</p>
-          </div>
-        </div>
+        <div className="admin-page-heading"><p className="eyebrow with-mark"><TextileMark /> Administración</p><h1>Inventario del taller</h1></div>
+        <dl className="inventory-stats">
+          <div><dt>Piezas en catálogo</dt><dd>{totalProducts}</dd></div>
+          <div><dt>Colecciones</dt><dd>{collectionSlugs.length}</dd></div>
+          <div><dt>Precio medio</dt><dd>S/ {avgPrice}</dd></div>
+          <div><dt>Con descuento</dt><dd>{discountedCount}</dd></div>
+        </dl>
 
         {/* Filter Bar with Branch Tabs */}
         <div className="bg-white p-4 sm:p-5 border border-[#E6E1D6] rounded-sm mb-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
@@ -543,15 +408,11 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3 w-full md:w-auto">
             <select
               value={selectedBranch}
-              onChange={(e) => setSelectedBranch(e.target.value)}
+              onChange={(e) => setSelectedBranch(e.target.value as CollectionSlug | "all")}
               className="w-full md:w-auto px-4 py-2.5 text-xs bg-[#F7F5F0] border border-[#DDD6C8] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
             >
-              <option value="all">Todas las Ramas (Catálogo Completo)</option>
-              <option value="mujer">Rama: Mujer</option>
-              <option value="hombre">Rama: Hombre</option>
-              <option value="alfombras">Rama: Alfombras & Hogar</option>
-              <option value="accesorios">Rama: Accesorios</option>
-              <option value="pieles-curtidas">Rama: Pieles Curtidas</option>
+              <option value="all">Todas las colecciones</option>
+              {collectionSlugs.map((slug) => <option key={slug} value={slug}>{collections[slug].name}</option>)}
             </select>
 
             <span className="text-xs text-[#78716C] whitespace-nowrap hidden sm:inline">
@@ -572,7 +433,7 @@ export default function AdminDashboard() {
               <Package size={36} className="mx-auto mb-3 text-[#A8A29E]" />
               <h3 className="font-display text-lg text-[#1C1917] mb-1">No se encontraron productos</h3>
               <p className="text-xs text-[#78716C] max-w-sm mx-auto mb-6">
-                Prueba con otro término de búsqueda o agrega un nuevo producto a esta rama.
+                Prueba con otro término de búsqueda o agrega un nuevo producto a esta colección.
               </p>
               <button
                 onClick={() => {
@@ -590,7 +451,7 @@ export default function AdminDashboard() {
                 <thead>
                   <tr className="border-b border-[#E6E1D6] bg-[#FAF8F5] text-[10px] tracking-[0.2em] uppercase text-[#78716C]">
                     <th className="py-3.5 px-4 font-medium">Producto</th>
-                    <th className="py-3.5 px-4 font-medium">Rama / Destino</th>
+                    <th className="py-3.5 px-4 font-medium">Colección</th>
                     <th className="py-3.5 px-4 font-medium">Tipo / Categoría</th>
                     <th className="py-3.5 px-4 font-medium">Precio</th>
                     <th className="py-3.5 px-4 font-medium">Material</th>
@@ -599,17 +460,9 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-[#E6E1D6]/70 text-xs">
                   {filteredProducts.map((product) => {
-                    const branchName =
-                      product.branch ||
-                      (product.gender === "mujer"
-                        ? "mujer"
-                        : product.gender === "hombre"
-                        ? "hombre"
-                        : product.category.toLowerCase().includes("piel")
-                        ? "pieles-curtidas"
-                        : product.category.toLowerCase().includes("alfombra")
-                        ? "alfombras"
-                        : "accesorios");
+                    const destinations = collectionSlugs
+                      .filter((slug) => matchesCollection(product, slug))
+                      .map((slug) => collections[slug].name);
 
                     return (
                       <tr key={product.id} className="hover:bg-[#FAF8F5] transition-colors group">
@@ -619,6 +472,7 @@ export default function AdminDashboard() {
                             <div className="relative w-14 h-16 bg-[#F2EFE8] rounded-sm overflow-hidden flex-shrink-0 border border-[#E6E1D6]">
                               <Image
                                 src={product.image}
+                                unoptimized={/^https?:\/\//i.test(product.image)}
                                 alt={product.name}
                                 fill
                                 className="object-cover"
@@ -637,26 +491,7 @@ export default function AdminDashboard() {
 
                         {/* Branch / Rama */}
                         <td className="py-4 px-4 whitespace-nowrap">
-                          <span
-                            className={`inline-block px-2.5 py-1 text-[10px] tracking-wider uppercase rounded-xs font-semibold ${
-                              branchName === "mujer"
-                                ? "bg-rose-50 text-rose-800 border border-rose-200"
-                                : branchName === "hombre"
-                                ? "bg-slate-100 text-slate-800 border border-slate-300"
-                                : branchName === "alfombras"
-                                ? "bg-amber-50 text-amber-800 border border-amber-200"
-                                : branchName === "pieles-curtidas"
-                                ? "bg-orange-50 text-orange-800 border border-orange-200"
-                                : "bg-neutral-100 text-neutral-800 border border-neutral-300"
-                            }`}
-                          >
-                            {branchName === "mujer" && "🌸 Mujer"}
-                            {branchName === "hombre" && "👔 Hombre"}
-                            {branchName === "alfombras" && "🧶 Alfombras"}
-                            {branchName === "pieles-curtidas" && "✨ Pieles"}
-                            {branchName === "accesorios" && "🧣 Accesorios"}
-                            {branchName === "unisex" && "🌐 Unisex"}
-                          </span>
+                          <span className="admin-branch">{destinations.join(" · ") || "Catálogo general"}</span>
                         </td>
 
                         {/* Category */}
@@ -665,7 +500,7 @@ export default function AdminDashboard() {
                             {product.category}
                           </span>
                           {product.badge && (
-                            <span className="ml-1.5 text-[9px] tracking-wider uppercase font-semibold px-1.5 py-0.5 bg-[#1C1917] text-white rounded-xs">
+                            <span className="ml-1.5 text-[9px] tracking-wider uppercase font-semibold px-1.5 py-0.5 bg-[#57292f] text-white rounded-xs">
                               {product.badge}
                             </span>
                           )}
@@ -716,9 +551,9 @@ export default function AdminDashboard() {
             {/* Modal Header */}
             <div className="p-5 border-b border-[#E6E1D6] flex items-center justify-between bg-[#FAF8F5]">
               <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-[#8C7A6B]" />
+                <TextileMark />
                 <h3 className="font-display text-lg text-[#1C1917] font-medium tracking-tight">
-                  Agregar Nuevo Producto al Catálogo
+                  Agregar una pieza
                 </h3>
               </div>
               <button
@@ -749,7 +584,7 @@ export default function AdminDashboard() {
               {/* BRANCH SELECTOR: Where it will go */}
               <div className="p-4 bg-[#FAF8F5] border border-[#E5E0D5] rounded-sm space-y-2">
                 <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
-                  ¿En qué Rama / Instancia se mostrará? *
+                  Colección principal *
                 </label>
                 <select
                   value={formData.branch}
@@ -763,7 +598,7 @@ export default function AdminDashboard() {
                   ))}
                 </select>
                 <p className="text-[10px] text-[#78716C] italic">
-                  ✓ Aparecerá en la rama seleccionada Y automáticamente en la sección global de &ldquo;Nueva Colección&rdquo;.
+                  La pieza se mostrará en esta colección y en el catálogo general.
                 </p>
               </div>
 
@@ -923,7 +758,7 @@ export default function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-7 py-2.5 bg-[#1C1917] text-white hover:bg-[#332D28] text-xs font-medium tracking-[0.2em] uppercase transition-all rounded-sm disabled:opacity-50"
+                  className="px-7 py-2.5 bg-[#57292f] text-white hover:bg-[#3d1e23] text-xs font-medium tracking-[0.2em] uppercase transition-all rounded-sm disabled:opacity-50"
                 >
                   {submitting ? "Guardando..." : "Guardar Producto"}
                 </button>
@@ -948,7 +783,7 @@ export default function AdminDashboard() {
 
             <p className="text-xs text-[#78716C] leading-relaxed mb-4">
               Estás a punto de quitar <b>&ldquo;{productToDelete.name}&rdquo;</b> (S/ {productToDelete.price.toFixed(2)}).
-              Esta acción lo removerá inmediatamente tanto de su rama como de la sección global de Nueva Colección.
+              Al confirmar, dejará de mostrarse en el catálogo y en sus colecciones.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E6E1D6]">

@@ -106,7 +106,7 @@ export const products: Product[] = [
     id: 9,
     name: "Piel Curtida de Alpaca Natural",
     price: 349.0,
-    image: "/images/alpaca_rug.jpg",
+    image: "/images/fibra-marfil.webp",
     category: "Pieles Curtidas",
     description:
       "Piel de alpaca curtida con proceso artesanal ecológico. Pelo largo, suave y brillante. Pieza exclusiva para decoración de interiores de lujo.",

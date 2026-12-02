@@ -3,15 +3,15 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 
 export const metadata: Metadata = {
-  title: "KAR | Artesanías de Alpaca Premium del Perú",
+  title: "KAR | Textiles de alpaca del Perú",
   description:
-    "Descubre nuestra colección exclusiva de artesanías hechas a mano con la más fina fibra de alpaca peruana. Alfombras, gorros, pantuflas, ponchos y más. Envío internacional.",
+    "Ponchos, prendas de punto, accesorios y textiles para la casa. Explora las colecciones de alpaca de KAR, hechas en Perú.",
   keywords:
     "alpaca, artesanías, Perú, alfombras alpaca, gorros baby alpaca, pantuflas cuero alpaca, poncho, bufanda, manta, hecho a mano",
   openGraph: {
-    title: "KAR | Artesanías de Alpaca Premium del Perú",
+    title: "KAR | Textiles de alpaca del Perú",
     description:
-      "Colección exclusiva de artesanías de alpaca peruana hechas a mano",
+      "Prendas y textiles de alpaca hechos a mano en Perú.",
     type: "website",
     locale: "es_PE",
   },

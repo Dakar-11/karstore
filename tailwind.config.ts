@@ -50,8 +50,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Playfair Display", "Georgia", "serif"],
+        sans: ["var(--sans)"],
+        serif: ["var(--serif)"],
+        display: ["var(--serif)"],
       },
       animation: {
         "fade-in": "fadeIn 0.6s ease-out",

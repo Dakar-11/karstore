@@ -22,6 +22,7 @@ export async function getStoredProducts(): Promise<Product[]> {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=id.asc`, {
       headers,
       cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (res.ok) {
