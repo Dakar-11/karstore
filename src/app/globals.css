@@ -607,7 +607,7 @@ dialog::backdrop {
 }
 .shop-selection > h2 {
   text-align: center;
-  font-size: clamp(35px, 3.1vw, 55px);
+  font-size: var(--section-title);
   margin-bottom: 15px;
 }
 .selection-tabs {
@@ -842,7 +842,7 @@ dialog::backdrop {
 }
 .story-words h2 {
   margin: 13px 0;
-  font-size: clamp(34px, 3.6vw, 63px);
+  font-size: var(--section-title);
 }
 .story-words p:not(.eyebrow) {
   font-size: 15px;
@@ -949,7 +949,6 @@ dialog::backdrop {
     padding-top: 29px;
   }
   .shop-selection > h2 {
-    font-size: 34px;
     margin-bottom: 10px;
   }
   .selection-tabs {
@@ -1093,23 +1092,15 @@ dialog::backdrop {
 
 /* Navigation and editorial photography */
 :root {
-  --mast-height: 76px;
+  --mast-height: clamp(72px, 5.5vw, 100px);
+  --campaign-title: clamp(2rem, 2.35vw, 4rem);
+  --section-title: clamp(1.875rem, 2.5vw, 3.25rem);
+  --collection-title: clamp(2.25rem, 3.4vw, 4.25rem);
   --clay: #773d29;
   --display: Baskerville, "Times New Roman", serif;
 }
 html {
   scroll-padding-top: calc(var(--mast-height) + 12px);
-}
-.shipping-banner {
-  min-height: 25px;
-  display: grid;
-  place-items: center;
-  padding: 4px 14px;
-  background: #34261e;
-  color: #fff9f1;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 0.085em;
 }
 .masthead {
   position: sticky;
@@ -1120,6 +1111,7 @@ html {
   box-shadow: inset 0 -1px var(--line);
 }
 .masthead-overlay {
+  position: relative;
   margin-bottom: calc(0px - var(--mast-height));
 }
 .masthead[data-transparent="true"] {
@@ -1130,7 +1122,9 @@ html {
 .masthead-main {
   height: var(--mast-height);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  width: 100%;
+  padding-inline: clamp(20px, 2.2vw, 84px);
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: clamp(14px, 3vw, 64px);
 }
@@ -1140,17 +1134,15 @@ html {
   align-items: center;
 }
 .masthead-brand .wordmark {
-  font-size: 53px;
+  font-size: clamp(46px, 3.65vw, 76px);
   line-height: 1;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.065em;
   padding: 0;
 }
 .mobile-menu {
   display: none;
 }
 .store-nav,
-.masthead-actions,
-.masthead-actions button,
 .house-toggle {
   display: flex;
   align-items: center;
@@ -1158,7 +1150,8 @@ html {
 .store-nav {
   justify-content: center;
   height: 100%;
-  gap: clamp(15px, 2.2vw, 42px);
+  justify-self: end;
+  gap: clamp(16px, 2.4vw, 64px);
 }
 .store-nav a,
 .store-nav button {
@@ -1166,8 +1159,10 @@ html {
   align-content: center;
   height: 100%;
   white-space: nowrap;
-  font-size: 12px;
-  letter-spacing: 0.035em;
+  font-size: clamp(0.78rem, 0.76vw, 1.06rem);
+  font-weight: 500;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
 }
 .store-nav :is(a, button)::after {
   content: "";
@@ -1188,21 +1183,6 @@ html {
 }
 .house-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
-}
-.masthead-actions {
-  justify-self: end;
-  gap: 22px;
-}
-.masthead-actions button {
-  gap: 6px;
-  min-height: 44px;
-  font-size: 12px;
-}
-.masthead-actions svg {
-  stroke-width: 1.55;
-}
-.masthead-actions small {
-  font-size: 11px;
 }
 .house-navigation {
   position: absolute;
@@ -1284,8 +1264,7 @@ html {
 .campaign::before {
   background:
     linear-gradient(180deg, rgb(28 16 9 / 0.4), transparent 25%),
-    linear-gradient(90deg, rgb(27 15 10 / 0.28), transparent 63%),
-    linear-gradient(0deg, rgb(26 15 10 / 0.33), transparent 45%);
+    linear-gradient(0deg, rgb(26 15 10 / 0.56), transparent 40%);
 }
 .campaign .campaign-photo {
   object-position: 68% 24%;
@@ -1300,11 +1279,16 @@ html {
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(500px, min(76svh, 50vw), 790px);
-  padding-top: calc(var(--mast-height) + 46px);
-  padding-bottom: clamp(90px, 7.4vw, 130px);
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--mast-height);
+  padding-bottom: max(70px, 8dvh);
 }
-.campaign-copy > p,
+.campaign-copy {
+  text-align: center;
+}
 .collection-cover-inner > div > p {
   font-size: 11px;
   letter-spacing: 0.17em;
@@ -1313,17 +1297,17 @@ html {
   font-weight: 500;
 }
 .campaign h1 {
-  font: 400 clamp(74px, 8.1vw, 158px)/0.99 var(--display);
-  letter-spacing: -0.045em;
-  margin: 9px 0 24px;
+  font: 400 var(--campaign-title)/1.08 var(--display);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  margin-bottom: clamp(14px, 1.2vw, 22px);
 }
 .campaign-links {
   display: flex;
-  align-items: center;
-  gap: 24px;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
-.campaign-links a,
 .house-campaign a,
 .retail-heading a {
   display: inline-flex;
@@ -1333,17 +1317,22 @@ html {
   line-height: 1.4;
 }
 .campaign-links a {
-  min-height: 42px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid currentColor;
+  background: rgb(22 15 11 / 0.22);
+  font: 500 clamp(0.72rem, 0.68vw, 0.95rem)/1.4 var(--sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
-.campaign-links a:first-child {
-  padding: 10px 19px;
-  background: #fcfaf5;
-  color: #2e251e;
+.campaign-links a:hover {
+  color: var(--ink);
+  background: #fff;
+  border-color: #fff;
 }
-.campaign-links a:first-child:hover {
-  background: #eee4d7;
-}
-.campaign-links a + a,
 .house-campaign a,
 .retail-heading a {
   text-decoration: underline;
@@ -1400,7 +1389,7 @@ html {
 }
 .retail-heading h2,
 .house-campaign h2 {
-  font: 400 clamp(38px, 3.5vw, 64px)/1.05 var(--display);
+  font: 400 var(--section-title)/1.05 var(--display);
   letter-spacing: -0.04em;
 }
 .lookbook {
@@ -1421,7 +1410,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 400 clamp(30px, 2.9vw, 54px)/1 var(--display);
+  font: 400 clamp(26px, 2vw, 42px)/1.1 var(--display);
   letter-spacing: -0.03em;
 }
 .tile-mujer img {
@@ -1473,7 +1462,7 @@ html {
   color: #fff;
 }
 .collection-cover h1 {
-  font: 400 clamp(55px, 5.1vw, 94px)/1.02 var(--display);
+  font: 400 var(--collection-title)/1.02 var(--display);
   letter-spacing: -0.045em;
   margin-top: 4px;
 }
@@ -1508,22 +1497,12 @@ html {
     justify-self: start;
     margin-left: -9px;
   }
-  .masthead-actions {
-    gap: 2px;
-  }
-  .masthead-actions button {
-    min-width: 31px;
-    justify-content: center;
-    gap: 3px;
-  }
-  .masthead-actions button span,
   .store-nav {
     display: none;
   }
 }
 @media (max-width: 700px) {
   .campaign-inner {
-    min-height: clamp(440px, 68svh, 552px);
     padding-bottom: 78px;
   }
   .campaign .campaign-photo {
@@ -1539,24 +1518,6 @@ html {
     background:
       linear-gradient(180deg, rgb(24 15 10 / 0.46), transparent 31%),
       linear-gradient(0deg, rgb(24 15 10 / 0.68), rgb(26 17 11 / 0.12) 52%, transparent 70%);
-  }
-  .campaign h1 {
-    font-size: clamp(61px, 15vw, 92px);
-    margin: 6px 0 18px;
-  }
-  .campaign-copy > p,
-  .collection-cover-inner > div > p {
-    font-size: 10px;
-  }
-  .campaign-links {
-    gap: 16px;
-  }
-  .campaign-links a {
-    font-size: 12px;
-    gap: 8px;
-  }
-  .campaign-links a:first-child {
-    padding: 9px 12px;
   }
   .campaign-footer {
     bottom: 9px;
@@ -1577,7 +1538,7 @@ html {
     gap: 10px;
   }
   .retail-heading h2 {
-    font-size: clamp(29px, 7.8vw, 42px);
+    font-size: var(--section-title);
   }
   .retail-heading a {
     font-size: 11px;
@@ -1604,7 +1565,7 @@ html {
     gap: 20px;
   }
   .collection-cover h1 {
-    font-size: clamp(45px, 11vw, 68px);
+    font-size: var(--collection-title);
   }
   .cover-hombre > img {
     object-position: 65% 20%;

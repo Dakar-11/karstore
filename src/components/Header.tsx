@@ -2,19 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronRight,
-  Menu,
-  Search,
-  ShoppingBag,
-  X,
-} from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { ArrowUpRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { collections, collectionSlugs } from "@/lib/collections";
 import { Wordmark } from "./Brand";
 import CartPanel from "./CartPanel";
@@ -25,24 +15,20 @@ const links = collectionSlugs.map((slug) => ({ label: collections[slug].name, hr
 
 export default function Header() {
   const path = usePathname();
-  const router = useRouter();
   const menu = useRef<HTMLDialogElement>(null);
-  const search = useRef<HTMLDialogElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const banner = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const houseButton = useRef<HTMLButtonElement>(null);
   const houseLinks = useRef<HTMLElement>(null);
   const [pinned, setPinned] = useState(false);
   const [houseOpen, setHouseOpen] = useState(false);
-  const { totalItems, dispatch } = useCart();
   const home = path === "/";
 
   useEffect(() => {
-    if (!home || !banner.current) return;
-    const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting));
-    observer.observe(banner.current);
-    return () => observer.disconnect();
+    if (!home) return;
+    const update = () => setPinned(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, [home]);
 
   useEffect(() => {
@@ -75,9 +61,6 @@ export default function Header() {
       <a className="skip-link" href="#principal">
         Ir al contenido
       </a>
-      <div ref={banner} className="shipping-banner">
-        Envío gratis en Perú desde S/ 299
-      </div>
       <header
         ref={header}
         className={"masthead" + (home ? " masthead-overlay" : "")}
@@ -122,32 +105,8 @@ export default function Header() {
               Casa <ChevronDown size={12} />
             </button>
             <Link href="/#coleccion">La colección</Link>
-            <Link href="/#nosotros">Mundo KAR</Link>
+            <Link href="/mundo-kar">Mundo KAR</Link>
           </nav>
-          <div className="masthead-actions">
-            <button
-              aria-label="Buscar en KAR"
-              onClick={() => {
-                setHouseOpen(false);
-                search.current?.showModal();
-                field.current?.focus();
-              }}
-            >
-              <Search size={19} />
-              <span>Buscar</span>
-            </button>
-            <button
-              aria-label={`Abrir bolsa, ${totalItems} piezas`}
-              onClick={() => {
-                setHouseOpen(false);
-                dispatch({ type: "OPEN_CART" });
-              }}
-            >
-              <ShoppingBag size={19} />
-              <span>Bolsa</span>
-              <small>({totalItems})</small>
-            </button>
-          </div>
         </div>
         <nav
           ref={houseLinks}
@@ -178,61 +137,6 @@ export default function Header() {
         </nav>
       </header>
       <dialog
-        ref={search}
-        className="search-sheet"
-        aria-label="Buscar en el catálogo"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) search.current?.close();
-        }}
-      >
-        <div className="wrap search-sheet-inner">
-          <div className="search-top">
-            <label htmlFor="catalog-search">Buscar en KAR</label>
-            <button
-              className="icon-button"
-              aria-label="Cerrar búsqueda"
-              onClick={() => search.current?.close()}
-            >
-              <X size={19} />
-            </button>
-          </div>
-          <form
-            action="/buscar"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const q = field.current?.value.trim();
-              if (!q) {
-                field.current?.focus();
-                return;
-              }
-              search.current?.close();
-              router.push("/buscar?q=" + encodeURIComponent(q));
-            }}
-          >
-            <Search size={20} />
-            <input
-              id="catalog-search"
-              name="q"
-              type="search"
-              ref={field}
-              placeholder="Nombre, material o color"
-              required
-              maxLength={160}
-            />
-            <button aria-label="Ver resultados">
-              <ArrowRight size={21} />
-            </button>
-          </form>
-          <nav className="search-collections" aria-label="Explorar colecciones">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => search.current?.close()}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </dialog>
-      <dialog
         ref={menu}
         className="drawer menu-drawer"
         aria-label="Menú principal"
@@ -251,7 +155,7 @@ export default function Header() {
             {[
               ...links,
               { label: "Toda la colección", href: "/#coleccion" },
-              { label: "Mundo KAR", href: "/#nosotros" },
+              { label: "Mundo KAR", href: "/mundo-kar" },
               { label: "Contacto", href: "#contacto" },
             ].map((link) => (
               <Link key={link.href} href={link.href} onClick={() => menu.current?.close()}>

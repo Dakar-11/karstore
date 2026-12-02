@@ -26,7 +26,7 @@ export default function Footer() {
           </nav>
           <div className="footer-contact">
             <h2>Atención al cliente</h2>
-            <Link href="/#nosotros">Nuestra historia</Link>
+            <Link href="/mundo-kar">Mundo KAR</Link>
             <a href="mailto:contacto@kar.pe">
               contacto@kar.pe <ArrowUpRight size={12} />
             </a>

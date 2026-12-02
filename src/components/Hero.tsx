@@ -7,18 +7,13 @@ import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 const campaigns = [
   {
-    title: "Tierra",
-    line: "Colección de alpaca",
+    title: "Colección Tierra",
     photo: "/images/campana/tierra.webp",
     alt: "Una ruana de alpaca camel frente a un muro de tierra iluminado por el sol",
-    links: [
-      { text: "Descubrir la colección", href: "/#coleccion" },
-      { text: "Ver mujer", href: "/mujer" },
-    ],
+    links: [{ text: "Descubrir la colección", href: "/#coleccion" }],
   },
   {
     title: "Altiplano",
-    line: "Ponchos y punto",
     photo: "/images/campana/altiplano.webp",
     alt: "Poncho terracota y chompa azul de punto frente a la cordillera",
     links: [
@@ -28,7 +23,6 @@ const campaigns = [
   },
   {
     title: "Accesorios",
-    line: "Detalles en alpaca",
     photo: "/images/fondo_kar.png",
     alt: "Gorro marfil de alpaca llevado con gafas oscuras",
     links: [{ text: "Ver accesorios", href: "/accesorios" }],
@@ -58,13 +52,11 @@ export default function Hero() {
       />
       <div className="wrap campaign-inner">
         <div className="campaign-copy" aria-live="polite">
-          <p>{campaign.line}</p>
           <h1>{campaign.title}</h1>
           <div className="campaign-links">
             {campaign.links.map((link) => (
               <Link key={link.href} href={link.href}>
                 {link.text}
-                <ArrowRight size={15} />
               </Link>
             ))}
           </div>
