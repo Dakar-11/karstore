@@ -1,11 +1,3 @@
-@font-face {
-  font-family: "Montserrat KAR";
-  src: url("/fonts/montserrat-latin-variable.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 .carousel {
   --columns: 4;
   --gap: 12px;

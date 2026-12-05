@@ -6,6 +6,8 @@ import { ArrowUpRight, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { priceLabel, ProductImage } from "./ProductCard";
 
+import { salesPhone } from "@/lib/contact";
+
 export default function CartPanel() {
   const { state, totalItems, totalPrice, removeFromCart, updateQuantity, dispatch } = useCart();
   const panel = useRef<HTMLDialogElement>(null);
@@ -17,12 +19,17 @@ export default function CartPanel() {
   }, [state.isOpen]);
 
   const body = [
-    "Hola, quisiera consultar la disponibilidad de estas piezas:",
-    ...state.items.map(
-      (item) => `${item.quantity} × ${item.name} — ${priceLabel(item.price * item.quantity)}`,
-    ),
-    "Subtotal: " + priceLabel(totalPrice),
+    "¡Hola, KAR! Quiero comprar estas piezas:",
+    "",
+    ...state.items.map((item) => {
+      const name = [item.name, item.selectedColor, item.selectedSize].filter(Boolean).join(" · ");
+      return `${item.quantity} × ${name} — ${priceLabel(item.price * item.quantity, 2)}`;
+    }),
+    "",
+    "Subtotal: " + priceLabel(totalPrice, 2),
+    "¿Me confirman la disponibilidad y las opciones de entrega?",
   ].join("\n");
+  const orderLink = `https://wa.me/${salesPhone}?text=${encodeURIComponent(body)}`;
 
   return (
     <dialog
@@ -105,11 +112,11 @@ export default function CartPanel() {
               <p>Consulta con el taller para confirmar disponibilidad y entrega.</p>
               <a
                 className="solid-link"
-                href={
-                  "mailto:ventas@kar.pe?subject=Consulta%20de%20mi%20bolsa&body=" + encodeURIComponent(body)
-                }
+                href={orderLink}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Consultar mi bolsa por correo <ArrowUpRight size={16} />
+                Pedir por WhatsApp <ArrowUpRight size={16} />
               </a>
               <button className="text-link" onClick={close}>
                 Seguir comprando

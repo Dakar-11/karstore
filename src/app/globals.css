@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Montserrat KAR";
+  src: url("/fonts/montserrat-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant KAR";
+  src: url("/fonts/cormorant-garamond-medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
   --paper: #fff;
   --ink: #231f1b;
@@ -1164,6 +1180,12 @@ html {
   letter-spacing: 0.095em;
   text-transform: uppercase;
 }
+.masthead-overlay .store-nav :is(a, button) {
+  font-family: "Montserrat KAR", var(--sans);
+  font-weight: 450;
+  letter-spacing: .055em;
+  text-transform: none;
+}
 .store-nav :is(a, button)::after {
   content: "";
   position: absolute;
@@ -1297,9 +1319,10 @@ html {
   font-weight: 500;
 }
 .campaign h1 {
-  font: 400 var(--campaign-title)/1.08 var(--display);
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
+  font: 500 clamp(2.75rem, 3.8vw, 5rem)/1.04 "Cormorant KAR", Baskerville, Georgia, serif;
+  font-kerning: normal;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   margin-bottom: clamp(14px, 1.2vw, 22px);
 }
 .campaign-links {
@@ -1324,9 +1347,8 @@ html {
   padding: 10px 22px;
   border: 1px solid currentColor;
   background: rgb(22 15 11 / 0.22);
-  font: 500 clamp(0.72rem, 0.68vw, 0.95rem)/1.4 var(--sans);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font: 450 clamp(.78rem, .75vw, .94rem)/1.4 "Montserrat KAR", var(--sans);
+  letter-spacing: .025em;
 }
 .campaign-links a:hover {
   color: var(--ink);

@@ -1,3 +1,4 @@
+import { salesPhone, salesPhoneLabel } from "@/lib/contact";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { collections, collectionSlugs } from "@/lib/collections";
@@ -33,7 +34,7 @@ export default function Footer() {
             <a href="mailto:ventas@kar.pe">
               Ventas mayoristas <ArrowUpRight size={12} />
             </a>
-            <a href="tel:+51984000000">+51 984 000 000</a>
+            <a href={`tel:+${salesPhone}`}>{salesPhoneLabel}</a>
           </div>
           <Newsletter />
         </div>
