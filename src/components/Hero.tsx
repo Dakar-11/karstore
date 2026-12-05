@@ -62,7 +62,7 @@ export default function Hero() {
           </div>
         </div>
         <div className="campaign-footer">
-          <a href="#colecciones" aria-label="Explorar las colecciones" className="campaign-down">
+          <a href="#coleccion" aria-label="Explorar los productos" className="campaign-down">
             <ArrowDown size={17} />
           </a>
           <div className="campaign-pager">

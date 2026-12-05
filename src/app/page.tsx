@@ -10,8 +10,8 @@ export default function Home() {
       <Header />
       <main id="principal">
         <Hero />
-        <FeaturedCategories />
         <Catalog />
+        <FeaturedCategories />
       </main>
       <Footer />
     </>

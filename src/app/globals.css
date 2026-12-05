@@ -1581,7 +1581,6 @@ html {
   }
 }
 
-/* Product cards and quick view */
 .quick-view {
   position: absolute;
   bottom: 12px;
@@ -1871,4 +1870,15 @@ html {
   .store-nav :is(a, button)::after {
     transition: transform 0.16s ease;
   }
+}
+
+.wrap.shop-catalog {
+  width: 100%;
+  padding-inline: 24px;
+}
+.pieces-grid { column-gap: 12px; }
+.wrap.shop-selection { padding-block: 80px 52px; }
+@media (max-width: 700px) {
+  .wrap.shop-catalog { padding-inline: 12px; }
+  .wrap.shop-selection { padding-block: 50px; }
 }

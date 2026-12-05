@@ -61,7 +61,6 @@ export default function Catalog({ slug, query }: CatalogProps) {
       id="coleccion"
       aria-label={home ? "Selección KAR" : "Catálogo de productos"}
     >
-      {home && <h2>Selección KAR</h2>}
       <Suspense
         fallback={
           <div className="catalog-loading" role="status">
